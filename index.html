@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksklüziv Rəqəmsal Menyu</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Nunito Sans', sans-serif;
+            background-color: #FDFCFB;
+            background-image: url('https://www.transparenttextures.com/patterns/subtle-white-feathers.png');
+        }
+        h1, h2, h3, .font-cormorant { 
+            font-family: 'Cormorant Garamond', serif;
+            color: #4A403A; /* Tünd qəhvəyi */
+        }
+        .page {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+        }
+        .page:not(.active) {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-20px);
+        }
+        .page.active {
+            transform: translateX(0);
+        }
+        .menu-item .dots {
+            flex-grow: 1;
+            border-bottom: 1px dotted #C8BBAE;
+            margin: 0 0.75rem;
+            transform: translateY(-4px);
+        }
+        .modal { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease; }
+        .like-btn.liked svg {
+            fill: #DC2626; /* Qırmızı */
+            stroke: #DC2626;
+        }
+    </style>
+</head>
+<body class="antialiased relative min-h-screen">
+
+    <!-- ANA SƏHİFƏ -->
+    <div id="home-page" class="page active">
+        <div class="max-w-3xl mx-auto p-6 min-h-screen flex flex-col justify-center">
+            <header class="text-center my-8">
+                <img id="home-logo" src="" alt="Restoran Loqosu" class="mx-auto h-32 w-32 rounded-full mb-6 border-4 border-[#B99A7B]">
+                <h1 id="home-restaurant-name" class="text-6xl font-cormorant"></h1>
+                <p id="home-restaurant-info" class="text-gray-500 mt-2 text-lg"></p>
+            </header>
+
+            <div id="additional-info-container" class="bg-white/50 backdrop-blur-sm border border-gray-200 rounded-2xl p-6 my-8 text-gray-700 space-y-4">
+                <!-- Məlumatlar bura dinamik olaraq əlavə ediləcək -->
+            </div>
+            
+            <main id="category-selection" class="space-y-4">
+                <!-- Kateqoriya seçimləri bura dinamik olaraq əlavə ediləcək -->
+            </main>
+        </div>
+    </div>
+
+    <!-- MENYU SƏHİFƏSİ -->
+    <div id="menu-page" class="page">
+        <div class="max-w-4xl mx-auto p-6">
+            <button id="back-to-home-btn" class="flex items-center text-[#4A403A] font-semibold my-8">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                Ana Səhifə
+            </button>
+            <header class="text-center mb-12">
+                <h1 id="menu-page-title" class="text-6xl font-cormorant"></h1>
+            </header>
+
+            <main id="menu-list-container" class="space-y-12">
+                <!-- Menyu siyahısı bura dinamik olaraq əlavə ediləcək -->
+            </main>
+        </div>
+    </div>
+    
+    <!-- YEMƏK DETALLARI ÜÇÜN MODAL PƏNCƏRƏ -->
+    <div id="item-modal" class="modal fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 hidden opacity-0">
+        <div id="modal-content" class="modal-content bg-[#FDFCFB] rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform scale-95">
+            <!-- Məzmun bura JavaScript ilə əlavə ediləcək -->
+        </div>
+        <button id="close-modal-btn" class="absolute top-4 right-4 text-white text-4xl">&times;</button>
+    </div>
+
+    <!-- SİFARİŞ SƏBƏTİ (FLOATING BUTTON & MODAL) -->
+    <div id="basket-container">
+        <button id="basket-btn" class="fixed bottom-6 right-6 z-50 bg-[#4A403A] text-white w-16 h-16 rounded-full shadow-lg flex items-center justify-center transform hover:scale-110 transition-transform duration-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+            <span id="basket-count" class="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">0</span>
+        </button>
+
+        <div id="basket-modal" class="modal fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 hidden opacity-0">
+            <div class="modal-content bg-white rounded-lg shadow-2xl w-full max-w-md transform scale-95">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-cormorant">Sifariş Səbəti</h2>
+                        <button id="close-basket-btn" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    <div id="basket-items-list" class="max-h-80 overflow-y-auto space-y-2">
+                        <!-- Seçilmiş yeməklər bura gələcək -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuData = {
+            "restaurant": {
+                "name": "Mirvari", "logoUrl": "https://placehold.co/200x200/B99A7B/FFFFFF?text=Sizin Logo", "info": "Elegant Dining & Lounge",
+                "address": "Bakı şəh., Xəzər Sahili 7", "phone": "+994 50 777 88 99", "wifi": "Mirvari_Lounge / Pearl2025", "serviceFee": "Xidmət haqqı 15% təşkil edir."
+            },
+            "categories": [
+                {
+                    "name": "Qəlyanaltılar", "id": "starters",
+                    "subCategories": [
+                        {
+                            "name": "Soyuq Qəlyanaltılar", "icon": "",
+                            "items": [
+                                { "id": "item1", "name": "Brusketta Assorti", "description": "Pomidor və reyhan, zeytun pastası və hisə verilmiş qızılbalıq ilə.", "price": "14 AZN", "imageUrl": "https://placehold.co/600x400/78350F/FFFFFF?text=Brusketta" },
+                                { "id": "item2", "name": "Badımcan Ruleti", "description": "Qoz ləpəsi və xüsusi sarımsaqlı sous ilə təqdim olunur.", "price": "9 AZN", "imageUrl": "https://placehold.co/600x400/92400E/FFFFFF?text=Badimcan+Ruleti" },
+                                { "id": "item16", "name": "Brusketta Assorti", "description": "Pomidor və reyhan, zeytun pastası və hisə verilmiş qızılbalıq ilə.", "price": "14 AZN", "imageUrl": "https://placehold.co/600x400/78350F/FFFFFF?text=Brusketta" },
+                                { "id": "item17", "name": "Badımcan Ruleti", "description": "Qoz ləpəsi və xüsusi sarımsaqlı sous ilə təqdim olunur.", "price": "9 AZN", "imageUrl": "https://placehold.co/600x400/92400E/FFFFFF?text=Badimcan+Ruleti" }
+                            ]
+                        },
+                        {
+                            "name": "İsti Qəlyanaltılar", "icon": "",
+                            "items": [
+                                { "id": "item3", "name": "Qızardılmış Mozzarella", "description": "Xüsusi marinara sousu ilə təqdim olunan xırt-xırt pendir çubuqları.", "price": "12 AZN", "imageUrl": "https://placehold.co/600x400/92400E/FFFFFF?text=Mozzarella" },
+                                { "id": "item4", "name": "Göbələk Juliyen", "description": "Qaymaqlı sousda, holland pendiri altında bişirilmiş göbələk.", "price": "11 AZN", "imageUrl": "https://placehold.co/600x400/A16207/FFFFFF?text=Juliyen" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Əsas Yeməklər", "id": "main-course",
+                    "subCategories": [
+                        {
+                            "name": "Steyklər", "icon": "",
+                            "items": [
+                                { "id": "item5", "name": "Steyk 'Ribeye'", "description": "Mərmərli mal ətindən hazırlanmış, qril tərəvəzlər və bibər sousu ilə.", "price": "35 AZN", "imageUrl": "images/images.jpeg" }
+                            ]
+                        },
+                        {
+                            "name": "Balıq Yeməkləri", "icon": "",
+                            "items": [
+                                { "id": "item6", "name": "Qızılbalıq 'Teriyaki'", "description": "İspanaq yatağında, küncüt toxumları ilə bəzədilmiş teriyaki souslu qızılbalıq filesi.", "price": "28 AZN", "imageUrl": "https://placehold.co/600x400/B45309/FFFFFF?text=Qizilbaliq" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Kabablar", "id": "kebabs",
+                    "subCategories": [
+                        {
+                            "name": "Quzu Kababları", "icon": "",
+                            "items": [
+                                { "id": "item7", "name": "Antrekot", "description": "Sümükdə quzu əti, xüsusi marinadda hazırlanmış.", "price": "18 AZN", "imageUrl": "images/images (1).jpeg" },
+                                { "id": "item8", "name": "Lülə Kabab", "description": "Çəkilmiş quzu ətindən, quyruq ilə.", "price": "9 AZN", "imageUrl": "https://placehold.co/600x400/D97706/FFFFFF?text=Lule+Kabab" }
+                            ]
+                        },
+                        {
+                            "name": "Toyuq Kababları", "icon": "",
+                            "items": [
+                                { "id": "item9", "name": "Toyuq Kababı", "description": "Toyuq filesindən hazırlanmış, sulu və ətirli.", "price": "8 AZN", "imageUrl": "https://placehold.co/600x400/DD6B20/FFFFFF?text=Toyuq+Kababi" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Qarnirlər", "id": "sides",
+                    "subCategories": [
+                        {
+                            "name": "Əlavələr", "icon": "",
+                            "items": [
+                                { "id": "item10", "name": "Kartof Fri", "description": "Xırt-xırt qızardılmış kartof.", "price": "5 AZN", "imageUrl": "https://placehold.co/600x400/EAB308/FFFFFF?text=Kartof+Fri" },
+                                { "id": "item11", "name": "Evsayağı Kartof", "description": "Ədviyyatlarla sobada bişirilmiş kartof dilimləri.", "price": "6 AZN", "imageUrl": "https://placehold.co/600x400/F59E0B/FFFFFF?text=Evsayagi+Kartof" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "İçkilər", "id": "drinks",
+                    "subCategories": [
+                        {
+                            "name": "Soyuq İçkilər", "icon": "",
+                            "items": [
+                                { "id": "item12", "name": "Ev Limonadı", "description": "Təzə nanə və laym ilə hazırlanmış sərinləşdirici təravət.", "price": "6 AZN", "imageUrl": "https://placehold.co/600x400/34D399/FFFFFF?text=Limonad" },
+                                { "id": "item13", "name": "Meyvəli Buzlu Çay", "description": "Mövsümi meyvələrlə hazırlanmış buzlu çay.", "price": "7 AZN", "imageUrl": "https://placehold.co/600x400/10B981/FFFFFF?text=Buzlu+Cay" }
+                            ]
+                        },
+                        {
+                            "name": "Spirtli İçkilər", "icon": "",
+                            "items": [
+                                { "id": "item14", "name": "Mojito", "description": "Əsl Kuba təravəti: rom, laym, nanə və qəhvəyi şəkər.", "price": "15 AZN", "imageUrl": "https://placehold.co/600x400/059669/FFFFFF?text=Mojito" },
+                                { "id": "item15", "name": "Aperol Spritz", "description": "Prosecco, Aperol və qazlı su ilə hazırlanan klassik italyan kokteyli.", "price": "14 AZN", "imageUrl": "https://placehold.co/600x400/F97316/FFFFFF?text=Aperol" }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const pages = document.querySelectorAll('.page');
+            const categorySelectionContainer = document.getElementById('category-selection');
+            const backToHomeBtn = document.getElementById('back-to-home-btn');
+            const additionalInfoContainer = document.getElementById('additional-info-container');
+            const modal = document.getElementById('item-modal');
+            const modalContent = document.getElementById('modal-content');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const basketBtn = document.getElementById('basket-btn');
+            const basketCount = document.getElementById('basket-count');
+            const basketModal = document.getElementById('basket-modal');
+            const closeBasketBtn = document.getElementById('close-basket-btn');
+            const basketItemsList = document.getElementById('basket-items-list');
+
+            let likedItems = JSON.parse(localStorage.getItem('likedItems')) || [];
+
+            function updateBasket() {
+                basketCount.textContent = likedItems.length;
+                basketItemsList.innerHTML = '';
+                if (likedItems.length === 0) {
+                    basketItemsList.innerHTML = '<p class="text-gray-500 text-center">Səbətiniz boşdur.</p>';
+                    return;
+                }
+                likedItems.forEach(item => {
+                    const li = document.createElement('div');
+                    li.className = 'flex justify-between items-center p-2 bg-gray-50 rounded';
+                    li.textContent = item.name;
+                    basketItemsList.appendChild(li);
+                });
+            }
+
+            window.toggleLike = function(itemId, itemName) {
+                const itemIndex = likedItems.findIndex(item => item.id === itemId);
+                const heartIcon = document.querySelector(`.like-btn[data-id='${itemId}']`);
+
+                if (itemIndex > -1) {
+                    likedItems.splice(itemIndex, 1);
+                    heartIcon.classList.remove('liked');
+                } else {
+                    likedItems.push({ id: itemId, name: itemName });
+                    heartIcon.classList.add('liked');
+                }
+                localStorage.setItem('likedItems', JSON.stringify(likedItems));
+                updateBasket();
+            }
+            
+            document.getElementById('home-logo').src = menuData.restaurant.logoUrl;
+            document.getElementById('home-restaurant-name').textContent = menuData.restaurant.name;
+            document.getElementById('home-restaurant-info').textContent = menuData.restaurant.info;
+            additionalInfoContainer.innerHTML = `
+                <p class="flex items-center"><svg class="w-5 h-5 mr-3 text-[#B99A7B]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg><span>${menuData.restaurant.address}</span></p>
+                <p class="flex items-center"><svg class="w-5 h-5 mr-3 text-[#B99A7B]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg><span>${menuData.restaurant.phone}</span></p>
+                <p class="flex items-center"><svg class="w-5 h-5 mr-3 text-[#B99A7B]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h10a3 3 0 013 3v5a.997.997 0 01-.293-.707zM5 8a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg><span><strong>Wi-Fi:</strong> ${menuData.restaurant.wifi}</span></p>
+                <p class="flex items-center"><svg class="w-5 h-5 mr-3 text-[#B99A7B]" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.5 2.5 0 00-.567-.267z"/><path fill-rule="evenodd" d="M7.5 10a2.5 2.5 0 01.567-1.584c.129-.128.28-.24.45-.333A2.5 2.5 0 0110 5.5c1.38 0 2.5 1.12 2.5 2.5 0 .35-.07.68-.2.981.17.093.321.205.45.333A2.5 2.5 0 0113.5 10c0 .35-.07.68-.2.981.17.093.321.205.45.333A2.5 2.5 0 0112.5 13.5c-1.38 0-2.5-1.12-2.5-2.5 0-.35.07.68.2-.981a2.5 2.5 0 01-.45-.333A2.5 2.5 0 017.5 10zM10 12a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9 5a1 1 0 100 2 1 1 0 000-2zM6.343 6.343a1 1 0 10-1.414 1.414A4.985 4.985 0 015 10a4.985 4.985 0 01.071 1.071 1 1 0 101.986-.214A3.001 3.001 0 007 10c0-.68.224-1.31.602-1.818a1 1 0 00-1.259-1.539zM10 3a1 1 0 100 2 1 1 0 000-2zM13.657 6.343a1 1 0 10-1.414-1.414A4.985 4.985 0 0010 5a4.985 4.985 0 00-2.243.529 1 1 0 101.071 1.986A3.001 3.001 0 0110 7c.68 0 1.31.224 1.818.602a1 1 0 001.539-1.259z"/></svg><span>${menuData.restaurant.serviceFee}</span></p>
+            `;
+
+            menuData.categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left text-2xl font-semibold p-6 bg-white rounded-2xl shadow-md hover:shadow-lg hover:scale-105 transition duration-300 flex justify-between items-center';
+                button.innerHTML = `<span>${category.name}</span> <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#B99A7B]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>`;
+                button.addEventListener('click', () => showMenuPage(category.id));
+                categorySelectionContainer.appendChild(button);
+            });
+
+            function showPage(pageId) {
+                pages.forEach(p => p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                window.scrollTo(0, 0);
+            }
+
+            function showMenuPage(categoryId) {
+                const category = menuData.categories.find(c => c.id === categoryId);
+                if (!category) return;
+
+                document.getElementById('menu-page-title').textContent = category.name;
+                const menuListContainer = document.getElementById('menu-list-container');
+                menuListContainer.innerHTML = '';
+
+                category.subCategories.forEach(subCat => {
+                    let subCatHtml = `<div class="mb-10"><h3 class="flex items-center text-2xl font-semibold text-gray-500 mb-6"><span class="mr-3">${subCat.icon}</span>${subCat.name}</h3><div class="space-y-6">`;
+                    subCat.items.forEach(item => {
+                        const isLiked = likedItems.some(likedItem => likedItem.id === item.id);
+                        subCatHtml += `
+                            <div class="menu-item flex items-center">
+                                <div class="flex-grow cursor-pointer" onclick='openModal(${JSON.stringify(item).replace(/'/g, "&apos;")})'>
+                                    <h4 class="font-semibold text-lg text-gray-800">${item.name}</h4>
+                                    <p class="text-sm text-gray-500">${item.description.substring(0, 50)}...</p>
+                                </div>
+                                <span class="dots"></span>
+                                <span class="font-bold text-lg text-[#4A403A] mr-4">${item.price}</span>
+                                <button class="like-btn ${isLiked ? 'liked' : ''}" data-id="${item.id}" onclick="toggleLike('${item.id}', '${item.name.replace(/'/g, "\\'")}')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.5l1.318-1.182a4.5 4.5 0 116.364 6.364L12 21.5l-7.682-7.682a4.5 4.5 0 010-6.364z" /></svg>
+                                </button>
+                            </div>
+                        `;
+                    });
+                    subCatHtml += `</div></div>`;
+                    menuListContainer.innerHTML += subCatHtml;
+                });
+                showPage('menu-page');
+            }
+
+            window.openModal = function(item) {
+                modalContent.innerHTML = `
+                    <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-64 object-cover rounded-t-lg">
+                    <div class="p-6">
+                        <h2 class="text-3xl font-cormorant mb-2">${item.name}</h2>
+                        <p class="text-2xl font-cormorant text-[#B99A7B] mb-4">${item.price}</p>
+                        <p class="text-gray-600">${item.description}</p>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                setTimeout(() => { modal.classList.remove('opacity-0'); modalContent.classList.remove('scale-95'); }, 10);
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0');
+                modalContent.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+
+            function openBasketModal() {
+                updateBasket();
+                basketModal.classList.remove('hidden');
+                setTimeout(() => { basketModal.classList.remove('opacity-0'); basketModal.querySelector('.modal-content').classList.remove('scale-95'); }, 10);
+            }
+
+            function closeBasketModal() {
+                basketModal.classList.add('opacity-0');
+                basketModal.querySelector('.modal-content').classList.add('scale-95');
+                setTimeout(() => basketModal.classList.add('hidden'), 300);
+            }
+
+            backToHomeBtn.addEventListener('click', () => showPage('home-page'));
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            
+            basketBtn.addEventListener('click', openBasketModal);
+            closeBasketBtn.addEventListener('click', closeBasketModal);
+            basketModal.addEventListener('click', (e) => { if (e.target === basketModal) closeBasketModal(); });
+
+            updateBasket();
+        });
+    </script>
+</body>
+</html>
